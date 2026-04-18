@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MD Media | Brand & Marketing Scorecard</title>
+<style>
+  :root {
+    --blue: #0057FF;
+    --blue-deep: #0040CC;
+    --blue-soft: #E8EEFF;
+    --black: #000000;
+    --ink: #0A0A0A;
+    --grey-900: #151414;
+    --grey-700: #383838;
+    --grey-500: #757575;
+    --grey-300: #D4D4D4;
+    --grey-100: #F3F3F3;
+    --white: #FFFFFF;
+    --cream: #FAFAF7;
+    --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: var(--font);
+    font-weight: 300;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    min-height: 100vh;
+  }
+
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 72px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    font-weight: 500;
+  }
+
+  .brand-bar strong { color: var(--black); font-weight: 700; }
+
+  .progress-track {
+    height: 2px;
+    background: var(--grey-300);
+    width: 120px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .screen { display: none; animation: fadeUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 24px;
+    padding: 6px 12px;
+    border: 1px solid var(--blue);
+    border-radius: 100px;
+  }
+
+  h1.hero {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: clamp(42px, 7vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    color: var(--black);
+  }
+
+  h1.hero em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--blue);
+  }
+
+  .lead {
+    font-size: 19px;
+    line-height: 1.55;
+    font-weight: 300;
+    color: var(--grey-700);
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--grey-300);
+    border-bottom: 1px solid var(--grey-300);
+  }
+
+  .meta-item { display: flex; flex-direction: column; }
+  .meta-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .meta-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 32px;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 0;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--blue); transform: translateY(-1px); }
+  .btn .arrow { transition: transform 0.2s ease; }
+  .btn:hover .arrow { transform: translateX(4px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--black);
+    padding: 16px 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    font-weight: 500;
+    font-family: var(--font);
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { color: var(--blue); }
+
+  .categories-preview {
+    display: grid;
+    gap: 16px;
+    margin-top: 48px;
+  }
+
+  .cat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--grey-300);
+  }
+
+  .cat-num {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--blue);
+    min-width: 32px;
+  }
+
+  .cat-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+
+  .cat-sub {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--grey-500);
+    margin-left: auto;
+  }
+
+  .q-counter {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .q-counter .current { color: var(--blue); font-weight: 700; }
+
+  .q-category {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--blue);
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+  }
+
+  .q-text {
+    font-size: clamp(26px, 4.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    margin-bottom: 40px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    text-align: left;
+    width: 100%;
+    font-family: var(--font);
+  }
+
+  .option:hover {
+    border-color: var(--black);
+    transform: translateX(4px);
+  }
+
+  .option.selected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .option-marker {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--grey-500);
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s ease;
+  }
+
+  .option.selected .option-marker {
+    border-color: var(--blue);
+    background: var(--blue);
+  }
+
+  .option.selected .option-marker::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: var(--white);
+    border-radius: 50%;
+  }
+
+  .q-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .gate-visual {
+    font-size: 80px;
+    line-height: 1;
+    font-weight: 300;
+    color: var(--blue);
+    margin-bottom: 24px;
+    letter-spacing: -0.04em;
+  }
+
+  .form-group { margin-bottom: 20px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 16px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--grey-300);
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--black);
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-bottom-color: var(--blue);
+  }
+
+  .consent {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--grey-500);
+    margin: 24px 0 32px;
+    line-height: 1.5;
+  }
+
+  .consent input { margin-top: 3px; accent-color: var(--blue); }
+
+  .result-score {
+    text-align: center;
+    padding: 40px 0 32px;
+    border-top: 1px solid var(--grey-300);
+    border-bottom: 1px solid var(--grey-300);
+    margin-bottom: 48px;
+  }
+
+  .score-big {
+    font-size: clamp(120px, 20vw, 180px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin: 8px 0;
+  }
+
+  .score-big .blue { color: var(--blue); }
+  .score-big .light { color: var(--grey-300); font-weight: 300; }
+
+  .score-total {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--grey-500);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .score-band {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    margin: 16px 0 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .score-diagnosis {
+    color: var(--grey-700);
+    font-size: 16px;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.55;
+  }
+
+  .breakdown-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--black);
+    letter-spacing: -0.02em;
+  }
+
+  .pillar {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--grey-300);
+  }
+
+  .pillar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .pillar-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+
+  .pillar-score {
+    font-size: 18px;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .pillar-bar {
+    height: 4px;
+    background: var(--grey-100);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .pillar-fill {
+    height: 100%;
+    background: var(--blue);
+    width: 0;
+    transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pillar-note {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--grey-700);
+    line-height: 1.5;
+  }
+
+  .cta-block {
+    margin-top: 56px;
+    padding: 40px;
+    background: var(--black);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-block::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--blue) 0%, transparent 70%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .cta-block h3 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    position: relative;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-block p {
+    color: var(--grey-300);
+    font-weight: 300;
+    margin-bottom: 28px;
+    font-size: 16px;
+    position: relative;
+    line-height: 1.55;
+  }
+
+  .cta-block .btn {
+    background: var(--blue);
+    color: var(--white);
+    position: relative;
+  }
+
+  .cta-block .btn:hover { background: var(--white); color: var(--black); }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+  }
+
+  @media (max-width: 640px) {
+    .app { padding: 32px 20px 60px; }
+    .brand-bar { margin-bottom: 48px; }
+    .meta-row { flex-direction: column; gap: 16px; }
+    .cta-block { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="brand-bar">
+    <div><strong>MD MEDIA</strong> / SCORECARD</div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+
+  <div class="screen active" id="intro">
+    <span class="eyebrow">The Brand Diagnostic</span>
+    <h1 class="hero">Find out where your brand is <em>leaking</em> revenue.</h1>
+    <p class="lead">10 questions. Honest answers. A scored breakdown of what's actually costing you growth across five pillars of a brand that sells.</p>
+
+    <div class="meta-row">
+      <div class="meta-item"><span class="meta-label">Time</span><span class="meta-value">2 min</span></div>
+      <div class="meta-item"><span class="meta-label">Questions</span><span class="meta-value">10</span></div>
+      <div class="meta-item"><span class="meta-label">Outcome</span><span class="meta-value">Scored /100</span></div>
+    </div>
+
+    <button class="btn" onclick="start()">Start the Scorecard <span class="arrow">→</span></button>
+
+    <div class="categories-preview">
+      <div class="cat-item"><span class="cat-num">01</span><span class="cat-name">Brand Clarity</span><span class="cat-sub">Who you are, who you serve</span></div>
+      <div class="cat-item"><span class="cat-num">02</span><span class="cat-name">Content Systems</span><span class="cat-sub">Strategy behind the posts</span></div>
+      <div class="cat-item"><span class="cat-num">03</span><span class="cat-name">Visibility &amp; Reach</span><span class="cat-sub">Where you show up</span></div>
+      <div class="cat-item"><span class="cat-num">04</span><span class="cat-name">Lead Generation</span><span class="cat-sub">Content that converts</span></div>
+      <div class="cat-item"><span class="cat-num">05</span><span class="cat-name">Authority &amp; Retention</span><span class="cat-sub">Trust that compounds</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="questions">
+    <div class="q-counter"><span class="current" id="qnum">01</span> / 10</div>
+    <div class="q-category" id="qcat">Brand Clarity</div>
+    <h2 class="q-text" id="qtext">Question here</h2>
+    <div class="options" id="opts"></div>
+    <div class="q-nav">
+      <button class="btn-ghost" onclick="back()" id="backBtn">← Back</button>
+      <button class="btn" onclick="next()" id="nextBtn" disabled style="opacity: 0.4; cursor: not-allowed;">Continue <span class="arrow">→</span></button>
+    </div>
+  </div>
+
+  <div class="screen" id="gate">
+    <div class="gate-visual">01.</div>
+    <span class="eyebrow">Almost there</span>
+    <h2 class="q-text">Where should we send your <em style="color:var(--blue); font-style:normal; font-weight:300;">scored report?</em></h2>
+    <p class="lead" style="margin-bottom: 32px;">Your full breakdown plus a tailored next-step plan, delivered in the next 2 minutes.</p>
+
+    <div class="form-group"><label class="form-label" for="name">First name</label><input type="text" id="name" class="form-input" placeholder="Divina" /></div>
+    <div class="form-group"><label class="form-label" for="email">Email</label><input type="email" id="email" class="form-input" placeholder="you@business.com" /></div>
+    <div class="form-group"><label class="form-label" for="phone">Phone</label><input type="tel" id="phone" class="form-input" placeholder="0400 000 000" /></div>
+    <div class="form-group"><label class="form-label" for="biz">Business name</label><input type="text" id="biz" class="form-input" placeholder="Your brand" /></div>
+    <div class="form-group"><label class="form-label" for="site">Website (optional)</label><input type="url" id="site" class="form-input" placeholder="https://" /></div>
+
+    <div class="consent">
+      <input type="checkbox" id="consent" checked />
+      <label for="consent">Send me the report and occasional insights from MD Media. No spam, unsubscribe anytime.</label>
+    </div>
+
+    <button class="btn" onclick="submit()">Reveal My Score <span class="arrow">→</span></button>
+  </div>
+
+  <div class="screen" id="results">
+    <span class="eyebrow" id="bandEyebrow">Your result</span>
+
+    <div class="result-score">
+      <div class="score-total">Total score</div>
+      <div class="score-big"><span class="blue" id="scoreNum">0</span> <span class="light">/100</span></div>
+      <div class="score-band" id="bandName">—</div>
+      <p class="score-diagnosis" id="bandDiag">—</p>
+    </div>
+
+    <h3 class="breakdown-title">The breakdown</h3>
+    <div id="pillars"></div>
+
+    <div class="cta-block">
+      <h3>Ready to turn this score into results?</h3>
+      <p>Book a free 15-minute Brand Diagnostic with our team. We'll walk through your score, identify the one move that'll shift the most revenue, and show you exactly what a content engine looks like for your business.</p>
+      <a href="https://calendly.com/mdmmarketing-info/10-minute-content-subscription-discovery-call-m-clone" target="_blank" class="btn">Book your diagnostic call <span class="arrow">→</span></a>
+    </div>
+
+    <div class="footer-note">MD Media Marketing · Melbourne</div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  { cat: "Brand Clarity", q: "Can you describe what you do in one sentence that your ideal client would instantly understand?",
+    opts: [{t:"Yes, it's sharp and consistent across everything", s:4},{t:"Sort of, it changes depending on who I'm talking to", s:2},{t:"Not really, I struggle to explain it simply", s:1},{t:"No, and I know that's a problem", s:0}] },
+  { cat: "Brand Clarity", q: "How clearly defined is your ideal client?",
+    opts: [{t:"Crystal clear, I know their job, fears, and buying triggers", s:4},{t:"Defined by industry and rough demographics", s:2},{t:"I have a general idea", s:1},{t:"Honestly, I take whoever comes", s:0}] },
+  { cat: "Content Systems", q: "Do you have a documented content strategy?",
+    opts: [{t:"Yes, pillars, cadence, and themes are mapped", s:4},{t:"A rough plan in my head", s:2},{t:"I post when I have something to say", s:1},{t:"I'm barely posting", s:0}] },
+  { cat: "Content Systems", q: "How consistent is your publishing cadence?",
+    opts: [{t:"3+ times per week, every week", s:4},{t:"Weekly, mostly reliable", s:2},{t:"Inconsistent, couple times a month", s:1},{t:"I go weeks without posting", s:0}] },
+  { cat: "Visibility & Reach", q: "Are you showing up on the platforms where your ideal client actually spends time?",
+    opts: [{t:"Yes, and I've tested to confirm", s:4},{t:"I'm on a few platforms, not sure which works", s:2},{t:"Mostly one platform out of habit", s:1},{t:"I'm not really anywhere", s:0}] },
+  { cat: "Visibility & Reach", q: "How's your reach trending over the last 90 days?",
+    opts: [{t:"Growing month on month", s:4},{t:"Flat, holding steady", s:2},{t:"Declining slowly", s:1},{t:"Basically invisible", s:0}] },
+  { cat: "Lead Generation", q: "How many inbound enquiries does your content generate per month?",
+    opts: [{t:"10+ qualified leads", s:4},{t:"A handful, 3 to 9", s:2},{t:"1 or 2", s:1},{t:"Zero", s:0}] },
+  { cat: "Lead Generation", q: "Do you have a lead magnet or opt-in capturing emails from your audience?",
+    opts: [{t:"Yes, and the list is growing monthly", s:4},{t:"Yes, but it's underperforming", s:2},{t:"I've been meaning to build one", s:1},{t:"No email list at all", s:0}] },
+  { cat: "Authority & Retention", q: "Are clients or peers referring to you as the go-to in your space?",
+    opts: [{t:"Yes, I get inbound referrals regularly", s:4},{t:"Occasionally", s:2},{t:"Rarely", s:1},{t:"Not yet", s:0}] },
+  { cat: "Authority & Retention", q: "If you stopped posting for 60 days, would your brand still generate leads?",
+    opts: [{t:"Yes, the engine runs without me", s:4},{t:"Some, the back catalogue still works", s:2},{t:"Things would slow fast", s:1},{t:"It would flatline", s:0}] }
+];
+
+let current = 0;
+const answers = new Array(questions.length).fill(null);
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function start() { current = 0; renderQ(); show('questions'); }
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('qnum').textContent = String(current + 1).padStart(2, '0');
+  document.getElementById('qcat').textContent = q.cat;
+  document.getElementById('qtext').textContent = q.q;
+
+  const opts = document.getElementById('opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="option-marker"></span><span>${o.t}</span>`;
+    btn.onclick = () => selectOpt(i);
+    opts.appendChild(btn);
+  });
+
+  updateProgress();
+  updateNav();
+  document.getElementById('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+}
+
+function selectOpt(i) { answers[current] = i; renderQ(); }
+
+function updateNav() {
+  const btn = document.getElementById('nextBtn');
+  if (answers[current] !== null) {
+    btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+  } else {
+    btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed';
+  }
+}
+
+function next() {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) { current++; renderQ(); }
+  else { show('gate'); updateProgress(true); }
+}
+
+function back() { if (current > 0) { current--; renderQ(); } }
+
+function updateProgress(full = false) {
+  const pct = full ? 100 : ((current) / questions.length) * 95;
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyuiJhIMMyAp9oLmRpqJXRlF4GNhVPDl-Hj1VhCExecXneKsCdzPJRFdoDf62cMQ4lpJg/exec';
+
+function submit() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const biz = document.getElementById('biz').value.trim();
+  const site = document.getElementById('site').value.trim();
+  if (!name || !email || !phone || !biz) { alert('Please fill in your name, email, phone, and business name.'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert('Please enter a valid email.'); return; }
+
+  // Calculate pillar scores and band for submission
+  const pillarScores = { "Brand Clarity": 0, "Content Systems": 0, "Visibility & Reach": 0, "Lead Generation": 0, "Authority & Retention": 0 };
+  questions.forEach((q, i) => { if (answers[i] !== null) pillarScores[q.cat] += q.opts[answers[i]].s; });
+  const scaled = {};
+  Object.keys(pillarScores).forEach(k => { scaled[k] = Math.round((pillarScores[k] / 8) * 20); });
+  const total = Object.values(scaled).reduce((a,b) => a+b, 0);
+  let band;
+  if (total >= 80) band = "Brand Leader";
+  else if (total >= 60) band = "Growing with Gaps";
+  else if (total >= 40) band = "Scattered Potential";
+  else band = "Invisible & Costing You";
+
+  // Send to Google Sheets
+  fetch(WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name, email, phone, biz, site, total, pillars: scaled, band })
+  }).catch(err => console.log('Lead submission error:', err));
+
+  calculateAndShow();
+}
+
+function calculateAndShow() {
+  const pillarScores = { "Brand Clarity": 0, "Content Systems": 0, "Visibility & Reach": 0, "Lead Generation": 0, "Authority & Retention": 0 };
+  questions.forEach((q, i) => { if (answers[i] !== null) pillarScores[q.cat] += q.opts[answers[i]].s; });
+
+  const scaled = {};
+  Object.keys(pillarScores).forEach(k => { scaled[k] = Math.round((pillarScores[k] / 8) * 20); });
+  const total = Object.values(scaled).reduce((a,b) => a+b, 0);
+
+  let band, diag, eyebrow;
+  if (total >= 80) {
+    band = "Brand Leader"; eyebrow = "You're ahead of the pack";
+    diag = "Your brand is compounding. The game now is protecting the lead, expanding into adjacent channels, and turning authority into repeatable revenue systems.";
+  } else if (total >= 60) {
+    band = "Growing with Gaps"; eyebrow = "Good foundations, clear next move";
+    diag = "You've got the bones of a brand that works. What's missing is the system connecting content to consistent leads. One or two structural fixes and this compounds fast.";
+  } else if (total >= 40) {
+    band = "Scattered Potential"; eyebrow = "The instinct is right, the execution isn't";
+    diag = "The pieces are there but they're not talking to each other. You're creating content, you're showing up, but there's no engine. That's what we build.";
+  } else {
+    band = "Invisible & Costing You"; eyebrow = "You're leaving real money on the table";
+    diag = "Right now your brand isn't working hard enough to justify existing. The good news: a clear strategy and consistent system can move this score 30 points in 90 days.";
+  }
+
+  animateScore(total);
+  document.getElementById('bandName').textContent = band;
+  document.getElementById('bandDiag').textContent = diag;
+  document.getElementById('bandEyebrow').textContent = eyebrow;
+
+  const pillarNotes = {
+    "Brand Clarity": ["You're clear on who you are.", "Your positioning needs sharpening.", "Your brand message is confused.", "No one knows what you actually do."],
+    "Content Systems": ["Your content engine runs tight.", "You have rhythm, not system.", "Your posting is reactive.", "You don't have a system."],
+    "Visibility & Reach": ["You're showing up where it counts.", "Reach is inconsistent.", "You're hiding in plain sight.", "You're invisible to the market."],
+    "Lead Generation": ["Your content converts.", "Leads are trickling, not flowing.", "Your content isn't selling.", "Zero commercial return on content."],
+    "Authority & Retention": ["You're becoming the go-to.", "Authority is building slowly.", "You're not compounding trust.", "Nothing sticks once posted."]
+  };
+
+  const pillarWrap = document.getElementById('pillars');
+  pillarWrap.innerHTML = '';
+  Object.keys(scaled).forEach((k, idx) => {
+    const val = scaled[k];
+    const noteIdx = val >= 16 ? 0 : val >= 11 ? 1 : val >= 6 ? 2 : 3;
+    const el = document.createElement('div');
+    el.className = 'pillar';
+    el.innerHTML = `
+      <div class="pillar-header">
+        <div class="pillar-name">${String(idx+1).padStart(2,'0')}. ${k}</div>
+        <div class="pillar-score">${val}/20</div>
+      </div>
+      <div class="pillar-bar"><div class="pillar-fill" data-w="${(val/20)*100}"></div></div>
+      <div class="pillar-note">${pillarNotes[k][noteIdx]}</div>
+    `;
+    pillarWrap.appendChild(el);
+  });
+
+  show('results');
+  setTimeout(() => {
+    document.querySelectorAll('.pillar-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
+  }, 200);
+}
+
+function animateScore(target) {
+  const el = document.getElementById('scoreNum');
+  let v = 0;
+  const step = Math.max(1, Math.floor(target / 40));
+  const interval = setInterval(() => {
+    v += step;
+    if (v >= target) { v = target; clearInterval(interval); }
+    el.textContent = v;
+  }, 30);
+}
+</script>
+
+</body>
+</html>
